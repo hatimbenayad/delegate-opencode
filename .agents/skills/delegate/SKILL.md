@@ -41,12 +41,42 @@ You are the **manager and reviewer**. Do **not** write or edit the task's implem
    - **Relevant files**: Exact file paths and directories OpenCode should read or change.
    - **Constraints**: Architectural boundaries, coding conventions, things not to touch, and verification commands it may run.
    - **Explicit git rule**: `"Do not commit or push. Leave all changes unstaged in the working tree."`
-2. Run OpenCode non-interactively using only flags verified in Step 1:
+2. Run OpenCode non-interactively using only flags verified in Step 1, with a **hard runtime sandbox** via `OPENCODE_CONFIG_CONTENT`:
+   - **Always enforce inline permission deny rules** via `OPENCODE_CONFIG_CONTENT` before running `opencode run` (`--auto` only approves permissions that are *not* explicitly denied, so these rules hold even with `--auto` enabled and without modifying any repo files):
+     ```json
+     {
+       "permission": {
+         "external_directory": "deny",
+         "doom_loop": "deny",
+         "webfetch": "deny",
+         "bash": {
+           "*": "allow",
+           "git commit*": "deny",
+           "git push*": "deny",
+           "git checkout*": "deny",
+           "git switch*": "deny",
+           "git merge*": "deny",
+           "git rebase*": "deny",
+           "git reset*": "deny",
+           "git clean*": "deny",
+           "rm -rf*": "deny",
+           "Remove-Item*-Recurse*": "deny",
+           "cd ..*": "deny",
+           "find /*": "deny",
+           "ls /*": "deny",
+           "ls ~*": "deny",
+           "Get-ChildItem C:\\*": "deny",
+           "dir C:\\*": "deny"
+         }
+       }
+     }
+     ```
+     (Only relax `"webfetch"` if the user explicitly requested fetching an external URL.)
    - **Always close stdin** (e.g., pipe the prompt via stdin: `$prompt | & $oc run ...` on PowerShell, or `printf '%s' "$prompt" | opencode run ...` / `opencode run ... "<prompt>" < /dev/null` on Bash/Zsh). Leaving stdin open in non-interactive shells causes `opencode run` to hang waiting for EOF.
    - Prefer `--standalone` if `opencode service status` is `stopped` (avoids hanging on an unstarted background daemon).
    - Prefer `--format json` so you can extract the exact `sessionID` (`ses_...`) from the NDJSON output for follow-up rounds.
    - Pass `--model <valid-model>` chosen from `opencode models`.
-   - Pass `--auto` (if listed in `opencode run --help`) so write/tool permission prompts do not hang the non-interactive terminal.
+   - Pass `--auto` (if listed in `opencode run --help`) so allowed in-workspace tool calls do not hang on interactive prompts while denied rules above remain enforced.
 3. Wait for the command to finish. If it hangs or prompts interactively despite these flags, cancel it and report the exact command and log output to the user.
 
 ## Step 4: Independent Review, Checks & Browser Verification
