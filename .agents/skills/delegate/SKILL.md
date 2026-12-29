@@ -90,8 +90,9 @@ You are the **manager and reviewer**. Do **not** write or edit the task's implem
 
 Do **not** trust OpenCode's summary. Verify everything yourself:
 
-1. **Code & Git Review**:
-   - Check `git status` and `git log -n 2` (confirm OpenCode did not commit or switch branches).
+1. **Strict Post-Run Scope Audit & Code Review**:
+   - Check `git status --porcelain` and `git log -n 2` (confirm OpenCode did not commit or switch branches).
+   - Audit every modified and untracked path against the Step 3 file allowlist: flag any out-of-scope edits, stray helper scripts, or unrequested dependency/config changes (`package.json`, lockfiles, etc.). If out-of-scope changes exist, send them back to the same OpenCode session to revert/clean up before proceeding.
    - Inspect `git diff` in full, and read every newly created untracked file.
    - Verify the changes satisfy all task requirements, stay within scope, and introduce no regressions or stray files.
 2. **Project Checks**:
