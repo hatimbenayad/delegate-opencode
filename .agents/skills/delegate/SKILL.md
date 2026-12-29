@@ -79,7 +79,12 @@ You are the **manager and reviewer**. Do **not** write or edit the task's implem
    - Prefer `--format json` so you can extract the exact `sessionID` (`ses_...`) from the NDJSON output for follow-up rounds.
    - Pass `--model <valid-model>` chosen from `opencode models`.
    - Pass `--auto` (if listed in `opencode run --help`) so allowed in-workspace tool calls do not hang on interactive prompts while denied rules above remain enforced.
-3. Wait for the command to finish. If it hangs or prompts interactively despite these flags, cancel it and report the exact command and log output to the user.
+3. **Active watchdog & early steering**:
+   - Always run `opencode run --format json` with a **90–120s check-in timeout** so you never wait blindly on a runaway session.
+   - If the command is still running at the check-in timeout, inspect the streaming NDJSON output/log:
+     - **On track** (actively writing/editing the target files or running project checks) → let it finish.
+     - **Drifting / rabbit-holing** (repeated searches, hitting `Permission denied`, exploring unrelated paths, looping on failed ideas, or making zero edits to target files after several tool calls) → **cancel immediately** and steer the **same `-s <sessionID>` session** with a tighter, direct instruction (this counts toward the 3-round cap in Step 5).
+   - If the run hangs with zero output or prompts interactively despite these flags, cancel it and report the exact command and log output to the user.
 
 ## Step 4: Independent Review, Checks & Browser Verification
 
