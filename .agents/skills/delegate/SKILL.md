@@ -36,9 +36,11 @@ You are the **manager and reviewer**. Do **not** write or edit the task's implem
 
 ## Step 3: Delegate to OpenCode via `opencode run`
 
-1. Build a detailed prompt containing:
+1. Build a detailed, tightly scoped prompt containing:
    - **Task**: Clear goal and acceptance criteria.
-   - **Relevant files**: Exact file paths and directories OpenCode should read or change.
+   - **Exact file allowlist**: List the exact files/directories OpenCode should read and the exact files it is allowed to create or modify. Forbid modifying unlisted files or installing unrequested dependencies.
+   - **Locked implementation approach**: State the concrete technical approach upfront (e.g., *"implement procedurally in code; do not search the machine or internet for external lookup tables, binary assets, or libraries"*). Never leave open-ended algorithm research to OpenCode.
+   - **Exploration budget**: Instruct OpenCode to stay strictly inside the repo root, read only the listed files (cap initial exploration to ~3–5 quick reads), and begin writing code immediately without scanning unrelated directories.
    - **Constraints**: Architectural boundaries, coding conventions, things not to touch, and verification commands it may run.
    - **Explicit git rule**: `"Do not commit or push. Leave all changes unstaged in the working tree."`
 2. Run OpenCode non-interactively using only flags verified in Step 1, with a **hard runtime sandbox** via `OPENCODE_CONFIG_CONTENT`:
