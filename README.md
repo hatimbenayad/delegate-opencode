@@ -30,8 +30,8 @@ When you invoke `/delegate <task>`, your primary AI agent **does not write the i
 
 1. **Verifies real CLI flags & models** (`opencode --help`, `opencode run --help`, `opencode models`) — never hallucinates flags or model IDs.
 2. **Enforces clean Git hygiene** — stops if `git status` is dirty, updates `main`, and creates a fresh feature branch.
-3. **Delegates with a structured prompt** — passes task scope, relevant files, constraints, and `"Do not commit or push"` via `opencode run`.
-4. **Independently reviews & tests** — ignores OpenCode's self-report; reads the full `git diff` and new files, runs project checks, and tests UI behavior in the browser.
+3. **Delegates with a locked, scoped prompt** — passes an exact file allowlist, a locked technical approach (preventing research rabbit holes), an exploration read cap, constraints, and `"Do not commit or push"` via `opencode run`.
+4. **Independently audits scope, reviews & tests** — ignores OpenCode's self-report; audits `git status --porcelain` against the file allowlist (catching stray files or unrequested dependency changes), reads the full `git diff` and new files, runs project checks, and tests UI behavior in the browser.
 5. **Iterates in the same OpenCode session** — sends concrete bugs back via `-s <sessionID>`, stopping after **3 rounds max** to report back to you.
 6. **Pushes safely** — commits and pushes **only** the feature branch. Never pushes to `main`, force-pushes, or merges.
 7. **Reports clearly** — summarizes what changed, how it was tested, what couldn't be tested, and the branch name.
@@ -162,9 +162,11 @@ delegate-opencode/
 
 Lessons baked directly into the skill from real-world testing:
 
+- **Hard runtime sandbox (`OPENCODE_CONFIG_CONTENT`):** Even with `--auto`, OpenCode respects explicit `"deny"` rules. Every run sets inline `OPENCODE_CONFIG_CONTENT` denying `external_directory`, `doom_loop`, `webfetch`, and risky git/recursive-delete/parent-crawl `bash` commands — keeping OpenCode strictly inside the repo without touching project config files.
 - **Close stdin to prevent hangs:** In non-interactive shells (especially Windows PowerShell), `opencode run` waits for EOF on stdin. Always pipe your prompt (`$prompt | & $oc run ...`) or pass empty stdin (`"" | ...` / `< /dev/null`).
 - **Windows Desktop CLI fallback:** If `opencode` is not on `PATH`, the skill checks `$env:LOCALAPPDATA\Programs\ai.opencode.desktop\resources\opencode-cli.exe`.
 - **Standalone mode:** When `opencode service status` is `stopped`, `--standalone` starts an isolated server cleanly.
+- **Active NDJSON watchdog:** Run `opencode run --format json` with a 90–120s check-in timeout; if the streaming NDJSON log shows OpenCode rabbit-holing instead of editing target files, cancel early and steer the same `-s <sessionID>` session.
 - **Reliable session reuse:** `--format json` outputs NDJSON containing `"sessionID":"ses_..."`, enabling exact follow-up rounds with `-s <sessionID>`.
 
 ---
