@@ -165,6 +165,7 @@ Lessons baked directly into the skill from real-world testing:
 - **Close stdin to prevent hangs:** In non-interactive shells (especially Windows PowerShell), `opencode run` waits for EOF on stdin. Always pipe your prompt (`$prompt | & $oc run ...`) or pass empty stdin (`"" | ...` / `< /dev/null`).
 - **Windows Desktop CLI fallback:** If `opencode` is not on `PATH`, the skill checks `$env:LOCALAPPDATA\Programs\ai.opencode.desktop\resources\opencode-cli.exe`.
 - **Standalone mode:** When `opencode service status` is `stopped`, `--standalone` starts an isolated server cleanly.
+- **Active NDJSON watchdog:** Run `opencode run --format json` with a 90–120s check-in timeout; if the streaming NDJSON log shows OpenCode rabbit-holing instead of editing target files, cancel early and steer the same `-s <sessionID>` session.
 - **Reliable session reuse:** `--format json` outputs NDJSON containing `"sessionID":"ses_..."`, enabling exact follow-up rounds with `-s <sessionID>`.
 
 ---
