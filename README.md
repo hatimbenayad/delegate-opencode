@@ -30,7 +30,7 @@ When you invoke `/delegate <task>`, your primary AI agent **does not write the i
 
 1. **Verifies real CLI flags & models** (`opencode --help`, `opencode run --help`, `opencode models`) — never hallucinates flags or model IDs.
 2. **Enforces clean Git hygiene** — stops if `git status` is dirty, updates `main`, and creates a fresh feature branch.
-3. **Delegates with a structured prompt** — passes task scope, relevant files, constraints, and `"Do not commit or push"` via `opencode run`.
+3. **Delegates with a locked, scoped prompt** — passes an exact file allowlist, a locked technical approach (preventing research rabbit holes), an exploration read cap, constraints, and `"Do not commit or push"` via `opencode run`.
 4. **Independently reviews & tests** — ignores OpenCode's self-report; reads the full `git diff` and new files, runs project checks, and tests UI behavior in the browser.
 5. **Iterates in the same OpenCode session** — sends concrete bugs back via `-s <sessionID>`, stopping after **3 rounds max** to report back to you.
 6. **Pushes safely** — commits and pushes **only** the feature branch. Never pushes to `main`, force-pushes, or merges.
