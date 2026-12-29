@@ -162,6 +162,7 @@ delegate-opencode/
 
 Lessons baked directly into the skill from real-world testing:
 
+- **Hard runtime sandbox (`OPENCODE_CONFIG_CONTENT`):** Even with `--auto`, OpenCode respects explicit `"deny"` rules. Every run sets inline `OPENCODE_CONFIG_CONTENT` denying `external_directory`, `doom_loop`, `webfetch`, and risky git/recursive-delete/parent-crawl `bash` commands — keeping OpenCode strictly inside the repo without touching project config files.
 - **Close stdin to prevent hangs:** In non-interactive shells (especially Windows PowerShell), `opencode run` waits for EOF on stdin. Always pipe your prompt (`$prompt | & $oc run ...`) or pass empty stdin (`"" | ...` / `< /dev/null`).
 - **Windows Desktop CLI fallback:** If `opencode` is not on `PATH`, the skill checks `$env:LOCALAPPDATA\Programs\ai.opencode.desktop\resources\opencode-cli.exe`.
 - **Standalone mode:** When `opencode service status` is `stopped`, `--standalone` starts an isolated server cleanly.
